@@ -54,6 +54,7 @@
     try{if(profile)localStorage.setItem("partis_acct",JSON.stringify({n:profile.ime||profile.email,p:{ime:profile.ime,firma:profile.firma,pib:profile.pib,telefon:profile.telefon,email:profile.email,adresa:profile.adresa,rabati:profile.rabati||{}}}));else localStorage.removeItem("partis_acct");}catch(e){}
     window.CUSTOMER=profile;window.REBATE=profile?(profile.rabati||{}):null;
     paint();window.dispatchEvent(new Event("partis-account"));
+    if((!profile)!==PARTIS.LOCK){location.reload();return;} /* cene se pokazuju/skrivaju prema prijavi */
     /* ako je artikal otvoren, ponovo ga iscrtaj sa novim cenama */
     try{if((overlay.classList.contains("open")||PG)&&curItem&&modal.querySelector(".tbl-wrap")&&!document.getElementById("cart-list")){const p=curItem;if(p.kind==="crevo")openHose(p);else if(p.kind==="sprej")openSpray(p);else openItem(p);}}catch(e){}
   }

@@ -3,8 +3,16 @@ const {fmt,esc}=PARTIS;
 const D={HOSES,SPRAYS,ITEMS,CATS,IMG,KATS:(typeof KATS!=="undefined"?KATS:[]),HIDDENFILES:(typeof HIDDENFILES!=="undefined"?HIDDENFILES:[]),NAZIVI:(typeof NAZIVI!=="undefined"?NAZIVI:{}),POC:(typeof POC!=="undefined"?POC:null)};
 /* cena sa rabatom prijavljenog kupca (window.REBATE postavlja account.js) */
 const bxNote=(p,o)=>{if(!o.box||!window.REBATE)return "";const rp=PARTIS.rebateFor(p,window.REBATE),rk=PARTIS.rebateBox(p,window.REBATE);return rk>rp?`<small class="bx-n">Cela kutija (${o.box} kom): −${rk}% po komadu</small>`:"";};
-const pr=(p,price)=>price==null?"":PARTIS.priceHTML(price,PARTIS.rebateFor(p,window.REBATE));
+const LK=`<span class="lockp-s">Samo za registrovane kupce</span>`;
+if(PARTIS.LOCK){HOSES.forEach(h=>(h.variants||[]).forEach(v=>{v.price=null;}));SPRAYS.forEach(s=>(s.opts||[]).forEach(o=>{o.price=null;}));ITEMS.forEach(i=>{i.price=null;(i.gal||[]).forEach(g=>{g.price=null;});});}
+else document.querySelectorAll(".lock-note").forEach(n=>{n.classList.remove("lock-note");n.innerHTML=`<sup class="ast">*</sup> Cene su u dinarima (RSD) i iskazane bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%).`;});
+const pr=(p,price)=>PARTIS.LOCK?LK:price==null?"":PARTIS.priceHTML(price,PARTIS.rebateFor(p,window.REBATE));
 const cardEl=(r,i)=>{const t=document.createElement("template");t.innerHTML=PARTIS.cardHTML(r,i).trim();return t.content.firstElementChild;};
+/* prijavljen kupac: kartice iz statičke stranice dobijaju cene (menja se samo deo sa cenom, bez ponovnog iscrtavanja) */
+if(!PARTIS.LOCK){const byK=new Map([...HOSES,...SPRAYS,...ITEMS].map(r=>[String(r._k),r]));
+  document.querySelectorAll("a.card[data-k]").forEach(a=>{const r=byK.get(a.dataset.k);if(!r)return;const n=cardEl(r,0);
+    const o=a.querySelector(".opts"),no=n.querySelector(".opts");if(o&&no)o.innerHTML=no.innerHTML;
+    const top=a.querySelector(".card-top"),want=n.querySelector(".badge.promo");if(top&&want&&!top.querySelector(".badge.promo"))top.insertBefore(want,top.querySelector("img,.noimg"));});}
 
 const addBtn=(k,vi)=>`<span class="addq"><input class="aq" type="number" min="1" max="99999" value="1" inputmode="numeric" aria-label="Količina" onclick="event.stopPropagation()" onkeydown="event.stopPropagation()"><button class="add" type="button" onclick="event.stopPropagation();cartAdd('${k}',${vi},this.previousElementSibling.value)">+ U korpu</button></span>`;
 const overlay=document.getElementById("overlay"), PG=!!(window.PAGE&&window.PAGE.key), modal=PG?document.getElementById("prod-view"):document.getElementById("modal");
@@ -73,7 +81,7 @@ function openItem(p){
         ${p.hint?`<p class="m-hint">${esc(p.hint)}</p>`:""}
         ${p.spec?`<div class="props"><div class="prop"><div class="k">${esc(p.specLabel||"Navoj")}</div><div class="v">${esc(p.spec)}</div></div></div>`:""}
         <div class="m-sub">Cena</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>Cena bez PDV-a (sa PDV-om)</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>Cena bez PDV-a (sa PDV-om)</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${PARTIS.LOCK?LK:p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
         <div class="add-wrap">${addBtn(p._k,-1)}</div>
       </div>
     </div>`;
@@ -117,7 +125,7 @@ function renderGalView(){
   const p=curItem,v=p._v,n=v.length;
   const multi=new Set(v.map(gi=>p.gal[gi].img)).size>1;
   document.getElementById("gal-thumbs").innerHTML=multi?v.map((gi,k)=>`<button class="gal-th" onclick="galSet(${k})" aria-label="${p.gal[gi].label}"><img src="${p.gal[gi].img}" alt=""></button>`).join(""):"";
-  document.getElementById("gal-tbody").innerHTML=v.map((gi,k)=>{const g=p.gal[gi];return `<tr class="gal-row" onclick="galSet(${k})"><td><b>${g.label}</b>${g.note?`<small class="gal-note">${g.note}</small>`:""}</td><td class="price">${g.price==null?"Cena na upit":`${pr(p,g.price)} <small>RSD</small><sup class="ast">*</sup>`}</td><td class="addc">${addBtn(p._k,gi)}</td></tr>`}).join("");
+  document.getElementById("gal-tbody").innerHTML=v.map((gi,k)=>{const g=p.gal[gi];return `<tr class="gal-row" onclick="galSet(${k})"><td><b>${g.label}</b>${g.note?`<small class="gal-note">${g.note}</small>`:""}</td><td class="price">${PARTIS.LOCK?LK:g.price==null?"Cena na upit":`${pr(p,g.price)} <small>RSD</small><sup class="ast">*</sup>`}</td><td class="addc">${addBtn(p._k,gi)}</td></tr>`}).join("");
   document.querySelectorAll(".gal-nav").forEach(b=>b.hidden=!multi);
   document.getElementById("gal-note").hidden=!multi;
   document.querySelector(".gal-cap").hidden=!multi;

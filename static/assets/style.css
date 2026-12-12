@@ -960,3 +960,8 @@ a.acct-b{text-decoration:none}
 
 .bx-n{display:block;color:#1f7a3a;font-size:12px;font-weight:600;margin-top:2px}
 .cart-bx{color:#1f7a3a!important;font-weight:600}
+
+/* zaključane cene (samo za registrovane kupce) */
+.lockp b{font-size:inherit;color:var(--muted,#555)}
+.lockp-s{font-weight:600;color:var(--muted,#555);font-size:.92em}
+.lockp-s ~ small,.lockp-s ~ sup,.lockp-s + small{display:none}
