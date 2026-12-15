@@ -3,7 +3,7 @@ const {fmt,esc}=PARTIS;
 const D={HOSES,SPRAYS,ITEMS,CATS,IMG,KATS:(typeof KATS!=="undefined"?KATS:[]),HIDDENFILES:(typeof HIDDENFILES!=="undefined"?HIDDENFILES:[]),NAZIVI:(typeof NAZIVI!=="undefined"?NAZIVI:{}),POC:(typeof POC!=="undefined"?POC:null)};
 /* cena sa rabatom prijavljenog kupca (window.REBATE postavlja account.js) */
 const bxNote=(p,o)=>{if(!o.box||!window.REBATE)return "";const rp=PARTIS.rebateFor(p,window.REBATE),rk=PARTIS.rebateBox(p,window.REBATE);return rk>rp?`<small class="bx-n">Cela kutija (${o.box} kom): −${rk}% po komadu</small>`:"";};
-const RET_NOTE=`<sup class="ast">*</sup> Prikazane su maloprodajne cene u dinarima (RSD), bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%). PARTIS je veleprodaja &mdash; veleprodajne cene vide prijavljeni kupci. <a href="#" onclick="if(window.partisAuth){partisAuth('login');}return false">Prijava</a> &middot; <a href="#" onclick="if(window.partisAuth){partisAuth('register');}return false">Registracija</a>`;
+const RET_NOTE=`<b class="vp">PARTIS je veleprodaja &mdash; ne prodajemo fizičkim licima.</b> Cene su referentnog (informativnog) karaktera, iskazane u dinarima (RSD) sa uračunatim PDV-om (${PARTIS.VAT}%). Veleprodajne cene vide samo prijavljeni kupci (pravna lica i preduzetnici). <a href="#" onclick="if(window.partisAuth){partisAuth('login');}return false">Prijava</a> &middot; <a href="#" onclick="if(window.partisAuth){partisAuth('register');}return false">Registracija</a>`;
 if(!PARTIS.LOCK)document.querySelectorAll(".lock-note").forEach(n=>{n.classList.remove("lock-note");n.innerHTML=`<sup class="ast">*</sup> Cene su u dinarima (RSD) i iskazane bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%).`;});
 const pr=(p,price)=>price==null?"":PARTIS.priceHTML(PARTIS.shown(price),PARTIS.rebateFor(p,window.REBATE));
 const cardEl=(r,i)=>{const t=document.createElement("template");t.innerHTML=PARTIS.cardHTML(r,i).trim();return t.content.firstElementChild;};
@@ -37,8 +37,8 @@ function openHose(p){
         ${p.variants.length===1?`<div class="m-sub">Dimenzija i cena</div>
         <div class="props"><div class="prop"><div class="k">Dimenzija</div><div class="v"><b>${esc(p.variants[0].dim)}</b></div></div><div class="prop"><div class="k">Cena</div><div class="v"><b>${pr(p,p.variants[0].price)}</b> RSD/m<sup class="ast">*</sup></div></div></div>
         <div class="add-wrap">${addBtn(p._k,0)}</div>`:`<div class="m-sub">Dimenzije i cene</div>
-        <div class="tbl-wrap"><table class="t-hose"><thead><tr><th>Dimenzija</th><th>Radni prit.</th><th>Tačka prsk.</th><th>Savitlj.</th><th>Težina</th><th>Cena bez PDV-a (sa PDV-om)</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-        <div class="note">Cene su izražene po metru, bez PDV-a. Standardna dužina kotura je 50 m. U zagradi je iznos sa PDV-om.</div>`}
+        <div class="tbl-wrap"><table class="t-hose"><thead><tr><th>Dimenzija</th><th>Radni prit.</th><th>Tačka prsk.</th><th>Savitlj.</th><th>Težina</th><th>${PARTIS.LOCK?"Cena sa PDV-om":"Cena bez PDV-a (sa PDV-om)"}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+        <div class="note">${PARTIS.LOCK?"Cene su izražene po metru, sa uračunatim PDV-om.":"Cene su izražene po metru, bez PDV-a."} Standardna dužina kotura je 50 m.${PARTIS.LOCK?"":" U zagradi je iznos sa PDV-om."}</div>`}
       </div>
     </div>`;
   show();
@@ -61,7 +61,7 @@ function openSpray(p){
                     <div class="prop"><div class="k">Brend</div><div class="v">HEMA Aerosol</div></div>
         </div>
         <div class="m-sub">Ambalaža i cena</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Ambalaža</th><th>Cena bez PDV-a (sa PDV-om)</th><th></th></tr></thead><tbody>${p.opts.map((o,vi)=>`<tr${o.img?` class="gal-row" onclick="spSet(${vi})"`:""}><td><b>${esc(o.pack)}</b></td><td class="price">${pr(p,o.price)} <small>RSD</small><sup class="ast">*</sup>${bxNote(p,o)}</td><td class="addc">${addBtn(p._k,vi)}</td></tr>`).join("")}</tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Ambalaža</th><th>${PARTIS.LOCK?"Cena sa PDV-om":"Cena bez PDV-a (sa PDV-om)"}</th><th></th></tr></thead><tbody>${p.opts.map((o,vi)=>`<tr${o.img?` class="gal-row" onclick="spSet(${vi})"`:""}><td><b>${esc(o.pack)}</b></td><td class="price">${pr(p,o.price)} <small>RSD</small><sup class="ast">*</sup>${bxNote(p,o)}</td><td class="addc">${addBtn(p._k,vi)}</td></tr>`).join("")}</tbody></table></div>
       </div>
     </div>`;
   show();
@@ -80,7 +80,7 @@ function openItem(p){
         ${p.hint?`<p class="m-hint">${esc(p.hint)}</p>`:""}
         ${p.spec?`<div class="props"><div class="prop"><div class="k">${esc(p.specLabel||"Navoj")}</div><div class="v">${esc(p.spec)}</div></div></div>`:""}
         <div class="m-sub">Cena</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>Cena bez PDV-a (sa PDV-om)</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>${PARTIS.LOCK?"Cena sa PDV-om":"Cena bez PDV-a (sa PDV-om)"}</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
         <div class="add-wrap">${addBtn(p._k,-1)}</div>
       </div>
     </div>`;
@@ -112,7 +112,7 @@ function openGal(p){
         ${p.hint?`<p class="m-hint">${esc(p.hint)}</p>`:""}
         <div class="m-sub">${(p.promo===false||!PARTIS.priced(p))?(n>1?"Dimenzije i cene":"Cena"):(n>1?"Dimenzije i akcijske cene":"Akcijska cena")}</div>
         ${grouped&&p._groups?`<div class="seg" id="seg">${p._groups.map((g,k)=>`<button class="seg-btn${k?"":" on"}" onclick="selGalGroup(${k})">${g}</button>`).join("")}</div>`:""}
-        ${p._mf?`<div class="note note-model">Prikazane su samo dimenzije koje odgovaraju za <b>${esc(p._mf)}</b>. <a href="${location.pathname}">Prikaži sve dimenzije</a></div>`:""}<div class="tbl-wrap"><table><thead><tr><th>${p.colLabel||"Dimenzija"}</th><th>Cena bez PDV-a (sa PDV-om)</th><th></th></tr></thead><tbody id="gal-tbody"></tbody></table></div>
+        ${p._mf?`<div class="note note-model">Prikazane su samo dimenzije koje odgovaraju za <b>${esc(p._mf)}</b>. <a href="${location.pathname}">Prikaži sve dimenzije</a></div>`:""}<div class="tbl-wrap"><table><thead><tr><th>${p.colLabel||"Dimenzija"}</th><th>${PARTIS.LOCK?"Cena sa PDV-om":"Cena bez PDV-a (sa PDV-om)"}</th><th></th></tr></thead><tbody id="gal-tbody"></tbody></table></div>
         
         ${p.tnote?`<div class="note note-import">${esc(p.tnote)}</div>`:""}
         <div class="note" id="gal-note">Slike menjate strelicama, sličicama ili klikom na red u tabeli.</div>

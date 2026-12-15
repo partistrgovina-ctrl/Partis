@@ -965,3 +965,7 @@ a.acct-b{text-decoration:none}
 .lockp b{font-size:inherit;color:var(--muted,#555)}
 .lockp-s{font-weight:600;color:var(--muted,#555);font-size:.92em}
 .lockp-s ~ small,.lockp-s ~ sup,.lockp-s + small{display:none}
+
+/* napomena o veleprodaji za posetioce bez prijave: upadljiva */
+.lock-note,.pdv-note:has(.vp){font-size:14px;color:var(--ink);background:var(--paper2,#f4f1ea);border:1.5px solid var(--red,#c0392b);border-top-width:1.5px;padding:12px 14px;line-height:1.55}
+.vp{display:block;font-size:1.12em;color:var(--red,#c0392b);letter-spacing:.01em;margin-bottom:4px}

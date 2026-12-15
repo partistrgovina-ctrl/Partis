@@ -112,7 +112,7 @@
         </div>`;
   }
   function cartHTML(){
-    if(GUEST)return `<div class="m-content cart-box"><div class="eng">Upit za ponudu</div><h2>Korpa</h2><p class="cart-note">Korpa je dostupna samo prijavljenim kupcima. PARTIS je veleprodaja &mdash; <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('login')">prijavite se</a> ili <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('register')">registrujte nalog</a>.</p></div>`;
+    if(GUEST)return `<div class="m-content cart-box"><div class="eng">Upit za ponudu</div><h2>Korpa</h2><p class="cart-note">Korpa je dostupna samo prijavljenim kupcima. PARTIS je veleprodaja &mdash; ne prodajemo fizičkim licima. <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('login')">prijavite se</a> ili <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('register')">registrujte nalog</a>.</p></div>`;
     return `<div class="m-content cart-box">
       <div class="eng">Upit za ponudu</div><h2>Korpa</h2>
       <div id="cart-list">${listHTML()}</div>
