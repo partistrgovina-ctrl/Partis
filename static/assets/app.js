@@ -3,10 +3,9 @@ const {fmt,esc}=PARTIS;
 const D={HOSES,SPRAYS,ITEMS,CATS,IMG,KATS:(typeof KATS!=="undefined"?KATS:[]),HIDDENFILES:(typeof HIDDENFILES!=="undefined"?HIDDENFILES:[]),NAZIVI:(typeof NAZIVI!=="undefined"?NAZIVI:{}),POC:(typeof POC!=="undefined"?POC:null)};
 /* cena sa rabatom prijavljenog kupca (window.REBATE postavlja account.js) */
 const bxNote=(p,o)=>{if(!o.box||!window.REBATE)return "";const rp=PARTIS.rebateFor(p,window.REBATE),rk=PARTIS.rebateBox(p,window.REBATE);return rk>rp?`<small class="bx-n">Cela kutija (${o.box} kom): −${rk}% po komadu</small>`:"";};
-const LK=`<span class="lockp-s">Samo za registrovane kupce</span>`;
-if(PARTIS.LOCK){HOSES.forEach(h=>(h.variants||[]).forEach(v=>{v.price=null;}));SPRAYS.forEach(s=>(s.opts||[]).forEach(o=>{o.price=null;}));ITEMS.forEach(i=>{i.price=null;(i.gal||[]).forEach(g=>{g.price=null;});});}
-else document.querySelectorAll(".lock-note").forEach(n=>{n.classList.remove("lock-note");n.innerHTML=`<sup class="ast">*</sup> Cene su u dinarima (RSD) i iskazane bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%).`;});
-const pr=(p,price)=>PARTIS.LOCK?LK:price==null?"":PARTIS.priceHTML(price,PARTIS.rebateFor(p,window.REBATE));
+const RET_NOTE=`<sup class="ast">*</sup> Prikazane su maloprodajne cene u dinarima (RSD), bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%). PARTIS je veleprodaja &mdash; veleprodajne cene vide prijavljeni kupci. <a href="#" onclick="if(window.partisAuth){partisAuth('login');}return false">Prijava</a> &middot; <a href="#" onclick="if(window.partisAuth){partisAuth('register');}return false">Registracija</a>`;
+if(!PARTIS.LOCK)document.querySelectorAll(".lock-note").forEach(n=>{n.classList.remove("lock-note");n.innerHTML=`<sup class="ast">*</sup> Cene su u dinarima (RSD) i iskazane bez PDV-a; u zagradi je cena sa PDV-om (${PARTIS.VAT}%).`;});
+const pr=(p,price)=>price==null?"":PARTIS.priceHTML(PARTIS.shown(price),PARTIS.rebateFor(p,window.REBATE));
 const cardEl=(r,i)=>{const t=document.createElement("template");t.innerHTML=PARTIS.cardHTML(r,i).trim();return t.content.firstElementChild;};
 /* prijavljen kupac: kartice iz statičke stranice dobijaju cene (menja se samo deo sa cenom, bez ponovnog iscrtavanja) */
 if(!PARTIS.LOCK){const byK=new Map([...HOSES,...SPRAYS,...ITEMS].map(r=>[String(r._k),r]));
@@ -81,7 +80,7 @@ function openItem(p){
         ${p.hint?`<p class="m-hint">${esc(p.hint)}</p>`:""}
         ${p.spec?`<div class="props"><div class="prop"><div class="k">${esc(p.specLabel||"Navoj")}</div><div class="v">${esc(p.spec)}</div></div></div>`:""}
         <div class="m-sub">Cena</div>
-        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>Cena bez PDV-a (sa PDV-om)</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${PARTIS.LOCK?LK:p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
+        <div class="tbl-wrap"><table><thead><tr><th>Artikal</th><th>Cena bez PDV-a (sa PDV-om)</th></tr></thead><tbody><tr><td><b>${esc(p.name)}</b></td><td class="price">${p.price==null?`Cena na upit <small>kontakt: +381 18 553 800 / +381 65 2553 800</small>`:`${pr(p,p.price)} <small>RSD</small><sup class="ast">*</sup>`}</td></tr></tbody></table></div>
         <div class="add-wrap">${addBtn(p._k,-1)}</div>
       </div>
     </div>`;
@@ -125,7 +124,7 @@ function renderGalView(){
   const p=curItem,v=p._v,n=v.length;
   const multi=new Set(v.map(gi=>p.gal[gi].img)).size>1;
   document.getElementById("gal-thumbs").innerHTML=multi?v.map((gi,k)=>`<button class="gal-th" onclick="galSet(${k})" aria-label="${p.gal[gi].label}"><img src="${p.gal[gi].img}" alt=""></button>`).join(""):"";
-  document.getElementById("gal-tbody").innerHTML=v.map((gi,k)=>{const g=p.gal[gi];return `<tr class="gal-row" onclick="galSet(${k})"><td><b>${g.label}</b>${g.note?`<small class="gal-note">${g.note}</small>`:""}</td><td class="price">${PARTIS.LOCK?LK:g.price==null?"Cena na upit":`${pr(p,g.price)} <small>RSD</small><sup class="ast">*</sup>`}</td><td class="addc">${addBtn(p._k,gi)}</td></tr>`}).join("");
+  document.getElementById("gal-tbody").innerHTML=v.map((gi,k)=>{const g=p.gal[gi];return `<tr class="gal-row" onclick="galSet(${k})"><td><b>${g.label}</b>${g.note?`<small class="gal-note">${g.note}</small>`:""}</td><td class="price">${g.price==null?"Cena na upit":`${pr(p,g.price)} <small>RSD</small><sup class="ast">*</sup>`}</td><td class="addc">${addBtn(p._k,gi)}</td></tr>`}).join("");
   document.querySelectorAll(".gal-nav").forEach(b=>b.hidden=!multi);
   document.getElementById("gal-note").hidden=!multi;
   document.querySelector(".gal-cap").hidden=!multi;
@@ -155,7 +154,7 @@ document.addEventListener("keydown",e=>{
 
 function show(){
   const mc=modal.querySelector(".m-content");
-  if(mc&&!mc.querySelector(".pdv-note")&&[...mc.querySelectorAll("td.price")].some(td=>/\d/.test(td.textContent)))mc.insertAdjacentHTML("beforeend",`<div class="pdv-note"><sup class="ast">*</sup> Sve cene su u dinarima (RSD) i iskazane <b>bez PDV-a</b>. U zagradi je cena <b>sa PDV-om (${PARTIS.VAT}%)</b>.</div>`);
+  if(mc&&!mc.querySelector(".pdv-note")&&[...mc.querySelectorAll("td.price")].some(td=>/\d/.test(td.textContent)))mc.insertAdjacentHTML("beforeend",PARTIS.LOCK?`<div class="pdv-note">${RET_NOTE}</div>`:`<div class="pdv-note"><sup class="ast">*</sup> Sve cene su u dinarima (RSD) i iskazane <b>bez PDV-a</b>. U zagradi je cena <b>sa PDV-om (${PARTIS.VAT}%)</b>.</div>`);
   if(PG){const h=modal.querySelector("h2");if(h){const n=document.createElement("h1");n.innerHTML=h.innerHTML;n.className=h.className;h.replaceWith(n);}return;}overlay.classList.add("open");document.body.style.overflow="hidden";}
 function closeModal(){if(PG){if(modal.querySelector(".cart-box"))location.reload();return;}try{if(location.hash.length>1&&REG[location.hash.slice(1)])history.replaceState(null,"",location.pathname+location.search);}catch(e){}overlay.classList.remove("open");document.body.style.overflow="";}
 overlay.addEventListener("click",e=>{if(e.target===overlay)closeModal();});

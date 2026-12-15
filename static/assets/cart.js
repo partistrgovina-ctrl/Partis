@@ -10,10 +10,10 @@
   /* nalazi artikal po nazivu i dimenziji (kodovi se menjaju kada se artikli dodaju/parkiraju) */
   function find(n,l){
     const p=Object.values(REG).find(x=>x.name===n);if(!p)return null;
-    if(p.kind==="crevo"){const v=p.variants.find(x=>x.dim===l);return v?{p,label:v.dim,price:v.price,unit:"m",sf:v.sf}:null;}
-    if(p.kind==="sprej"){const o=p.opts.find(x=>x.pack===l);return o?{p,label:o.pack,price:o.price,unit:"kom",sf:o.sf,box:o.box||0}:null;}
-    if(p.gal){const g=p.gal.find(x=>x.label===l);return g?{p,label:g.label,price:g.price,unit:"kom",sf:g.sf}:null;}
-    return {p,label:"",price:p.price,unit:"kom",sf:p.sf};
+    if(p.kind==="crevo"){const v=p.variants.find(x=>x.dim===l);return v?{p,label:v.dim,price:PARTIS.shown(v.price),unit:"m",sf:v.sf}:null;}
+    if(p.kind==="sprej"){const o=p.opts.find(x=>x.pack===l);return o?{p,label:o.pack,price:PARTIS.shown(o.price),unit:"kom",sf:o.sf,box:o.box||0}:null;}
+    if(p.gal){const g=p.gal.find(x=>x.label===l);return g?{p,label:g.label,price:PARTIS.shown(g.price),unit:"kom",sf:g.sf}:null;}
+    return {p,label:"",price:PARTIS.shown(p.price),unit:"kom",sf:p.sf};
   }
   /* rabat po stavci: komadi po običnom rabatu, a cele kutije (ako artikal ima kutiju) po rabatu za kutije */
   function lines(){return cart.map(c=>{const r=find(c.n,c.l);if(!r)return null;
@@ -62,7 +62,7 @@
   const hasR=()=>lines().some(x=>x.rb>0||x.rp>0||x.nb>0);
   function acctLine(){
     if(window.CUSTOMER)return "";
-    return `<div class="cart-acct">Imate nalog? <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('login')">Prijavite se</a> da vidite svoj rabat.</div>`;
+    return `<div class="cart-acct">Imate nalog? <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('login')">Prijavite se</a> da vidite svoj rabat. Prikazane su maloprodajne cene; PARTIS je veleprodaja, pa prijavljeni kupci dobijaju veleprodajne cene.</div>`;
     return "";
   }
   function listHTML(){
