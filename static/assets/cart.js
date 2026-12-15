@@ -31,15 +31,17 @@
   if(!btn)btn=document.createElement("button");
   btn.className="cart-float";btn.type="button";btn.setAttribute("aria-label","Otvori korpu");
   btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2.5l2.2 10.2a1 1 0 0 0 1 .8h8.6a1 1 0 0 0 1-.8L20 8H6.2M10 20h.01M17 20h.01"/></svg><span>Korpa</span><b id="cart-n">0</b>';
-  btn.onclick=openCart;btn.classList.add("cart-nav","show");if(!hadBtn)(document.querySelector(".navbar .nav-inner")||document.body).appendChild(btn);
+  btn.onclick=openCart;btn.classList.add("cart-nav");if(!PARTIS.LOCK)btn.classList.add("show");else btn.style.display="none";if(!hadBtn)(document.querySelector(".navbar .nav-inner")||document.body).appendChild(btn);
   const toast=document.createElement("div");toast.className="cart-toast";toast.setAttribute("role","status");document.body.appendChild(toast);
+  const GUEST=PARTIS.LOCK; /* korpa je samo za prijavljene kupce */
   function badge(){
     const n=cart.reduce((a,c)=>a+c.q,0);
-    document.getElementById("cart-n").textContent=n;btn.classList.toggle("show",n>0);
+    document.getElementById("cart-n").textContent=n;btn.classList.toggle("show",!GUEST&&n>0);
   }
-  let tt;function say(t){toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),1800);}
+  let tt;function say(t,ms){toast.textContent=t;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),ms||1800);}
 
   window.cartAdd=function(k,vi,q){
+    if(GUEST){say("Da biste dodali artikal u korpu, morate biti prijavljeni.",3800);return;}
     q=Math.max(1,Math.min(99999,parseInt(q,10)||1));
     const p=REG[k];if(!p)return;
     let l="";
@@ -110,6 +112,7 @@
         </div>`;
   }
   function cartHTML(){
+    if(GUEST)return `<div class="m-content cart-box"><div class="eng">Upit za ponudu</div><h2>Korpa</h2><p class="cart-note">Korpa je dostupna samo prijavljenim kupcima. PARTIS je veleprodaja &mdash; <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('login')">prijavite se</a> ili <a href="#" onclick="event.preventDefault();window.partisAuth&&partisAuth('register')">registrujte nalog</a>.</p></div>`;
     return `<div class="m-content cart-box">
       <div class="eng">Upit za ponudu</div><h2>Korpa</h2>
       <div id="cart-list">${listHTML()}</div>
