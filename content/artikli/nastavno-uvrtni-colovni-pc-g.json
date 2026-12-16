@@ -9,11 +9,13 @@
   "variants": [
     {
       "group": "M5",
-      "label": "M5 × 4 mm"
+      "label": "M5 × 4 mm",
+      "in_stock": false
     },
     {
       "group": "M5",
-      "label": "M5 × 6 mm"
+      "label": "M5 × 6 mm",
+      "in_stock": false
     },
     {
       "group": "1/8\"",
@@ -32,15 +34,18 @@
     },
     {
       "group": "1/8\"",
-      "label": "1/8\" × 10 mm"
+      "label": "1/8\" × 10 mm",
+      "in_stock": false
     },
     {
       "group": "1/4\"",
-      "label": "1/4\" × 4 mm"
+      "label": "1/4\" × 4 mm",
+      "in_stock": false
     },
     {
       "group": "1/4\"",
-      "label": "1/4\" × 6 mm"
+      "label": "1/4\" × 6 mm",
+      "in_stock": false
     },
     {
       "group": "1/4\"",
@@ -49,7 +54,8 @@
     },
     {
       "group": "1/4\"",
-      "label": "1/4\" × 10 mm"
+      "label": "1/4\" × 10 mm",
+      "in_stock": false
     },
     {
       "group": "1/4\"",
@@ -58,35 +64,43 @@
     },
     {
       "group": "3/8\"",
-      "label": "3/8\" × 6 mm"
+      "label": "3/8\" × 6 mm",
+      "in_stock": false
     },
     {
       "group": "3/8\"",
-      "label": "3/8\" × 8 mm"
+      "label": "3/8\" × 8 mm",
+      "in_stock": false
     },
     {
       "group": "3/8\"",
-      "label": "3/8\" × 10 mm"
+      "label": "3/8\" × 10 mm",
+      "in_stock": false
     },
     {
       "group": "3/8\"",
-      "label": "3/8\" × 12 mm"
+      "label": "3/8\" × 12 mm",
+      "in_stock": false
     },
     {
       "group": "3/8\"",
-      "label": "3/8\" × 16 mm"
+      "label": "3/8\" × 16 mm",
+      "in_stock": false
     },
     {
       "group": "1/2\"",
-      "label": "1/2\" × 6 mm"
+      "label": "1/2\" × 6 mm",
+      "in_stock": false
     },
     {
       "group": "1/2\"",
-      "label": "1/2\" × 8 mm"
+      "label": "1/2\" × 8 mm",
+      "in_stock": false
     },
     {
       "group": "1/2\"",
-      "label": "1/2\" × 10 mm"
+      "label": "1/2\" × 10 mm",
+      "in_stock": false
     },
     {
       "group": "1/2\"",
@@ -95,11 +109,13 @@
     },
     {
       "group": "1/2\"",
-      "label": "1/2\" × 14 mm"
+      "label": "1/2\" × 14 mm",
+      "in_stock": false
     },
     {
       "group": "1/2\"",
-      "label": "1/2\" × 16 mm"
+      "label": "1/2\" × 16 mm",
+      "in_stock": false
     }
   ],
   "aliases": [

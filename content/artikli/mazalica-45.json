@@ -9,7 +9,8 @@
   "variants": [
     {
       "label": "M6",
-      "price": 13.5
+      "price": 13.5,
+      "in_stock": false
     },
     {
       "label": "M8",

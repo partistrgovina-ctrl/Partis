@@ -9,7 +9,8 @@
   "variants": [
     {
       "label": "4 mm",
-      "price": 27
+      "price": 27,
+      "in_stock": false
     },
     {
       "label": "5 mm",
@@ -21,11 +22,13 @@
     },
     {
       "label": "8 mm",
-      "price": 33
+      "price": 33,
+      "in_stock": false
     },
     {
       "label": "9 mm",
-      "price": 40
+      "price": 40,
+      "in_stock": false
     },
     {
       "label": "10 mm",

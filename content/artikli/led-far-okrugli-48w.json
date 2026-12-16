@@ -1,12 +1,12 @@
 {
-  "title": "LED far okrugli 48W",
+  "title": "LED far okrugli 42W",
   "category": "svetlosna",
   "order": 1033,
   "in_stock": true,
   "image": "/assets/img/kat/k033.jpg",
   "description": "Okrugli LED far snage 48W, za radno i dopunsko osvetljenje traktora, kamiona i radnih mašina.",
   "promo": false,
-  "price": 350.0,
+  "price": 350,
   "aliases": [
     "led reflektor",
     "radni far",
