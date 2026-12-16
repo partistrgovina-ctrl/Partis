@@ -1057,7 +1057,7 @@ async function custList(){
 const OSTAT=[["poslato","Upit primljen"],["obrada","U obradi"],["poslato_kupcu","Poslato kupcu"],["isporuceno","Isporučeno"]];
 let ORDF="open";
 async function ordList(){
-  const [{data:ords,error},{data:profs}]=await Promise.all([SB.from("porudzbine").select("*").order("created_at",{ascending:false}).limit(200),SB.from("profili").select("id,ime,firma,email,telefon")]);
+  const [{data:ords,error},{data:profs}]=await Promise.all([SB.from("porudzbine").select("*").order("created_at",{ascending:false}).limit(200),SB.from("profili").select("id,ime,firma,email,telefon,pib,adresa")]);
   if(error)return d3("<p class='warn'>Greška: "+esc(error.message)+"<br>Da li ste u Supabase pokrenuli SQL dopunu (porudzbine)?</p>",[["Zatvori",()=>$("#dlg3").close()]]);
   const P={};(profs||[]).forEach(p=>P[p.id]=p);
   const ITM={};try{const M=CORE.model({creva:DB.creva,hema:DB.hema,artikli:DB.artikli,categories:CATBASE,custom:KAT,hidden:SKR,nazivi:NAZ,pocetna:POCT,imgFiles:[],uploadFiles:[]});(M.D.ITEMS||[]).forEach(it=>{ITM[it.name]=it;});}catch(e){}
@@ -1082,7 +1082,7 @@ async function ordList(){
         <label class="rf"><span>Broj pošiljke</span><input type="text" data-f="posiljka" value="${esc(o.posiljka||"")}"></label>
         <label class="rf"><span>Faktura (PDF) ${o.faktura_path?"✓ priložena":""}</span><input type="file" accept="application/pdf" data-f="pdf"></label></div></div>
       <div class="cc-g"><div class="cc-t">Mejl kupcu <small>šalje se na ${esc(p.email||"—")} (sa fakturom u prilogu, ako je priložena — prvo sačuvajte)</small></div><textarea data-f="poruka" rows="2" placeholder="Kratka poruka kupcu (nije obavezno)" style="width:100%;font:inherit;padding:6px"></textarea></div>
-      <div class="cc-ft"><button type="button" data-prev>Pregled predračuna</button> <button type="button" data-mail>Pošalji mejl kupcu</button> <button type="button" data-mail="predracun">Pošalji predračun</button> <button type="button" class="red" data-save>Sačuvaj</button> <button type="button" data-del title="Trajno briše ovu porudžbinu">Obriši</button></div></div>`;};
+      <div class="cc-ft"><button type="button" data-print title="Štampa porudžbinu onako kako je stigla, u obliku sličnom fakturi; izaberite „Sačuvaj kao PDF“">Štampaj nepotvrđenu (PDF)</button> <button type="button" data-prev>Pregled predračuna</button> <button type="button" data-mail>Pošalji mejl kupcu</button> <button type="button" data-mail="predracun">Pošalji predračun</button> <button type="button" class="red" data-save>Sačuvaj</button> <button type="button" data-del title="Trajno briše ovu porudžbinu">Obriši</button></div></div>`;};
   d3(`<div class="cc-top"><input type="search" id="ccQ" placeholder="Pretraga po kupcu…"><div class="cc-chips"><button type="button" data-of="open" class="${ORDF==="open"?"on":""}">Otvorene (${nOpen})</button><button type="button" data-of="sent" class="${ORDF==="sent"?"on":""}">Poslate (${nSent})</button><button type="button" data-of="all" class="${ORDF==="all"?"on":""}">Sve</button></div>${shown.length?`<button type="button" id="ordDelAll">Obriši sve u ovoj listi (${shown.length})</button>`:""}</div>
     <datalist id="kuriri"><option value="AKS"><option value="D Express"><option value="Post Express"><option value="BEX"><option value="City Express"><option value="Pošta Srbije"><option value="Lično preuzimanje"><option value="Sopstvena dostava"></datalist>
     <div class="cc-list">${shown.map(card).join("")||"<p>"+(ORDF==="open"?"Nema otvorenih porudžbina.":"Nema porudžbina u ovoj listi.")+"</p>"}</div>`,
@@ -1145,6 +1145,47 @@ async function ordList(){
     b.disabled=true;b.textContent="Čuvam…";
     try{const c=b.closest(".cc");await saveCard(c);b.textContent="Sačuvano ✓";const oo=ords.find(x=>x.id===c.dataset.id);if(ORDF!=="all"&&isOpen(oo)!==(ORDF==="open")){setTimeout(ordList,900);return;}}catch(e){b.textContent="Greška";alert(e.message||e);}
     b.disabled=false;setTimeout(()=>b.textContent="Sačuvaj",1600);
+  });
+
+  /* štampa nepotvrđene porudžbine (kako je stigla od kupca) u obliku sličnom fakturi; PDF se dobija izborom „Sačuvaj kao PDF“ u prozoru za štampu */
+  body.querySelectorAll("[data-print]").forEach(b=>b.onclick=()=>{
+    const c=b.closest(".cc"),o=ords.find(x=>x.id===c.dataset.id),p=P[o.user_id]||{};
+    const st=Array.isArray(o.stavke)?o.stavke:[],VATR=(SHARED.VAT!=null?SHARED.VAT:20);
+    const n2=v=>Number(v).toLocaleString("sr-Latn-RS",{minimumFractionDigits:2,maximumFractionDigits:2});
+    const qn=v=>Number(v).toLocaleString("sr-Latn-RS",{maximumFractionDigits:3});
+    let sum=0,list=0,upit=0;
+    const rows=st.map((x,i)=>{const q=x.nedostaje>0&&x.q0!=null?x.q0:x.q,has=x.eff!=null,cena=x.cena!=null?x.cena:x.eff;
+      if(has){sum+=x.eff*q;list+=(cena!=null?cena:x.eff)*q;}else upit++;
+      return `<tr><td class="c">${i+1}</td><td>${esc(x.s||"")}</td><td>${esc(x.n||"")}${x.l?`<br><small>${esc(x.l)}</small>`:""}</td><td class="c">${esc(x.u||"")}</td><td class="r">${esc(qn(q))}</td><td class="r">${has&&cena!=null?n2(cena):"na upit"}</td><td class="r">${has&&x.rb?esc(String(x.rb)):"—"}</td><td class="r">${has?n2(x.eff*q):"—"}</td></tr>`;}).join("");
+    const pdv=sum*VATR/100,rab=list-sum;
+    const dt=new Date(o.created_at),dd=dt.toLocaleDateString("sr-Latn-RS",{day:"numeric",month:"numeric",year:"numeric"});
+    const no="PU-"+dt.getFullYear()+String(dt.getMonth()+1).padStart(2,"0")+String(dt.getDate()).padStart(2,"0")+"-"+String(o.id).replace(/-/g,"").slice(0,5).toUpperCase();
+    const html=`<!doctype html><html lang="sr"><head><meta charset="utf-8"><title>${no}</title><style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0;font:12px/1.45 Arial,Helvetica,sans-serif;color:#111}
+.top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:10px}
+.top img{width:62px;height:auto;margin-right:12px}.fi{display:flex;align-items:flex-start}.fi b{font-size:15px}.fi div{font-size:11px;color:#333}
+.dok{text-align:right}.dok h1{margin:0;font-size:20px;letter-spacing:.02em}.dok .st{display:inline-block;margin-top:4px;border:1.5px solid #b3261e;color:#b3261e;font-weight:700;padding:2px 8px;font-size:11px;letter-spacing:.08em}
+.meta{display:flex;gap:18px;margin:14px 0}.box{flex:1;border:1px solid #bbb;padding:8px 10px}.box h3{margin:0 0 4px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#666}
+table{width:100%;border-collapse:collapse;margin-top:6px}th{background:#efefef;border:1px solid #aaa;padding:5px 6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.04em}
+td{border:1px solid #ccc;padding:5px 6px;vertical-align:top}.r{text-align:right;white-space:nowrap}.c{text-align:center}small{color:#555}
+.tot{margin:12px 0 0 auto;width:62%}.tot td{border:0;border-bottom:1px solid #ddd;padding:4px 6px}.tot tr.g td{border-top:2px solid #111;border-bottom:0;font-size:14px;font-weight:700}
+.nap{margin-top:14px;border:1px dashed #999;padding:8px 10px}.ft{margin-top:18px;font-size:10.5px;color:#444;border-top:1px solid #bbb;padding-top:8px}
+tr{page-break-inside:avoid}</style></head><body>
+<div class="top"><div class="fi"><img src="https://partis.rs/assets/img/partis-logo.png" alt=""><div><b>Natalija Milić PR, Trgovinska radnja PARTIS Niš</b><br>Bulevar Nemanjića 103, lokal 8, 18000 Niš<br>PIB: 110019220 · MB: 64587544<br>Tel: 018 553 800 · 065 2553 800<br>info@partis.rs · www.partis.rs</div></div>
+<div class="dok"><h1>PORUDŽBINA</h1><span class="st">NEPOTVRĐENA</span><br><b>Br. ${esc(no)}</b><br>Datum prijema: ${esc(dd)}</div></div>
+<div class="meta"><div class="box"><h3>Kupac</h3><b>${esc(p.firma||p.ime||"")}</b>${p.pib?`<br>PIB: ${esc(p.pib)}`:""}${p.adresa?`<br>${esc(p.adresa)}`:""}<br>${[p.ime,p.telefon].filter(Boolean).map(esc).join(" · ")}${p.email?`<br>${esc(p.email)}`:""}</div>
+<div class="box"><h3>Isporuka</h3>${o.dostava?esc(o.dostava):"Na adresu kupca"}${o.kurir?`<br>Kurir: ${esc(o.kurir)}`:""}</div></div>
+<table><thead><tr><th>R.br.</th><th>Šifra</th><th>Naziv artikla</th><th>J.m.</th><th>Količina</th><th>Cena bez PDV-a</th><th>Rabat %</th><th>Iznos bez PDV-a</th></tr></thead><tbody>${rows}</tbody></table>
+<table class="tot">${rab>0.004?`<tr><td>Iznos po cenovniku</td><td class="r">${n2(list)} RSD</td></tr><tr><td>Rabat</td><td class="r">−${n2(rab)} RSD</td></tr>`:""}<tr><td>Osnovica (bez PDV-a)</td><td class="r">${n2(sum)} RSD</td></tr><tr><td>PDV (${VATR}%)</td><td class="r">${n2(pdv)} RSD</td></tr><tr class="g"><td>UKUPNO sa PDV-om</td><td class="r">${n2(sum+pdv)} RSD</td></tr></table>
+${upit?`<p><small>Napomena: ${upit} stavk${upit===1?"a":"e"} sa cenom na upit nije obuhvaćeno iznosom.</small></p>`:""}
+${o.napomena?`<div class="nap"><b>Napomena kupca:</b> ${esc(o.napomena).replace(/\n/g,"<br>")}</div>`:""}
+<div class="ft">Ovo nije faktura ni predračun. Porudžbina nije potvrđena: PARTIS potvrđuje raspoloživost, cene i rok isporuke predračunom.</div>
+</body></html>`;
+    const ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;flex-direction:column;padding:16px";
+    ov.innerHTML='<div style="text-align:right;margin-bottom:8px"><button type="button" id="prnGo">Štampaj / sačuvaj kao PDF</button> <button type="button" id="prnX">Zatvori</button></div><iframe style="flex:1;border:0;background:#fff;width:100%;max-width:820px;margin:0 auto"></iframe>';
+    document.body.appendChild(ov);const fr=ov.querySelector("iframe");fr.srcdoc=html;
+    ov.querySelector("#prnX").onclick=()=>ov.remove();
+    ov.querySelector("#prnGo").onclick=()=>{try{fr.contentWindow.focus();fr.contentWindow.print();}catch(e){alert("Štampa nije uspela: "+(e.message||e));}};
   });
   body.querySelectorAll("[data-prev]").forEach(b=>b.onclick=async()=>{
     const c=b.closest(".cc"),o=ords.find(x=>x.id===c.dataset.id);b.disabled=true;const lab=b.textContent;b.textContent="Pripremam…";
