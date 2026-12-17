@@ -1,0 +1,41 @@
+{
+  "title": "Sijalica H7 12V 70W (THM) R. C.",
+  "category": "sijalice",
+  "order": 1009,
+  "in_stock": true,
+  "image": "/assets/img/kat/k119.jpg",
+  "description": "Halogena sijalica H7 12V 70W (THM) za automobilske farove.",
+  "promo": true,
+  "aliases": [
+    "h7 12v",
+    "sijalica h7 12v",
+    "sijalica 12v 70w",
+    "h7 70w",
+    "halogena 12v",
+    "thm",
+    "sijalica",
+    "zarulja",
+    "zaruljica",
+    "bulb",
+    "halogenka",
+    "lampica",
+    "osram",
+    "philips",
+    "narva",
+    "auto sijalica",
+    "px26d",
+    "halogena h7",
+    "sijalica za kratko svetlo",
+    "sijalica 70w"
+  ],
+  "hint": "Ako niste sigurni da odgovara vašem vozilu ili mašini, pošaljite fotografiju starog dela ili kataloški broj.",
+  "spec": "ECE H7 12V 70W, grlo PX26d · putnička vozila",
+  "spec_label": "Tip",
+  "col_label": "Napon / snaga",
+  "variants": [
+    {
+      "label": "12V 70W",
+      "price": 150
+    }
+  ]
+}
