@@ -1,10 +1,10 @@
 {
-  "title": "Sijalica H7 12V 70W (THM) R. C.",
+  "title": "Sijalica H7 70W (THM) R. C.",
   "category": "sijalice",
   "order": 1009,
   "in_stock": true,
   "image": "/assets/img/kat/k119.jpg",
-  "description": "Halogena sijalica H7 12V 70W (THM) za automobilske farove.",
+  "description": "Halogena sijalica H7 70W (THM), grlo PX26d, u izvedbi 12V (putnička vozila) i 24V (kamioni i autobusi).",
   "promo": true,
   "aliases": [
     "h7 12v",
@@ -26,16 +26,25 @@
     "px26d",
     "halogena h7",
     "sijalica za kratko svetlo",
-    "sijalica 70w"
+    "sijalica 70w",
+    "h7 24v",
+    "sijalica h7 24v",
+    "sijalica 24v 70w",
+    "halogena 24v",
+    "sijalica za kamion",
+    "h7 kamion"
   ],
   "hint": "Ako niste sigurni da odgovara vašem vozilu ili mašini, pošaljite fotografiju starog dela ili kataloški broj.",
-  "spec": "ECE H7 12V 70W, grlo PX26d · putnička vozila",
+  "spec": "ECE H7 70W, grlo PX26d · 12V putnička vozila, 24V kamioni i autobusi",
   "spec_label": "Tip",
   "col_label": "Napon / snaga",
   "variants": [
     {
       "label": "12V 70W",
       "price": 150
+    },
+    {
+      "label": "24V 70W"
     }
   ]
 }
