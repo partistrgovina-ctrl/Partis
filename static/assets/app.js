@@ -72,7 +72,7 @@ function openItem(p){
   modal.innerHTML=`
     <button class="m-close" onclick="closeModal()">\u2715</button>
     <div class="split">
-      <div class="m-photo">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:`<div class="noimg">Slika uskoro</div>`}</div>
+      ${p.imgs&&p.imgs.length>1?`<div class="m-photo gal"><div class="gal-stage"><img id="pg-img" src="${p.imgs[0]}" alt="${esc(p.name)}"><button class="gal-nav prev" onclick="pgGo(-1)" aria-label="Prethodna slika">&#8249;</button><button class="gal-nav next" onclick="pgGo(1)" aria-label="Sledeća slika">&#8250;</button></div><div class="gal-thumbs">${p.imgs.map((u,k)=>`<button class="gal-th${k?"":" on"}" onclick="pgSet(${k})" aria-label="Slika ${k+1}"><img src="${u}" alt=""></button>`).join("")}</div></div>`:`<div class="m-photo">${p.img?`<img src="${p.img}" alt="${esc(p.name)}">`:`<div class="noimg">Slika uskoro</div>`}</div>`}
       <div class="m-content">
         <div class="eng">${esc(p.catName)}</div>
         <h2>${esc(p.name)}</h2>
@@ -84,11 +84,15 @@ function openItem(p){
         <div class="add-wrap">${addBtn(p._k,-1)}</div>
       </div>
     </div>`;
-  curItem=p;
+  curItem=p;pgIdx=0;
   show();
 }
 let curItem=null;
 let galIdx=0;
+let pgIdx=0;
+function pgSet(i){const im=curItem&&curItem.imgs;if(!im)return;pgIdx=(i+im.length)%im.length;const e=document.getElementById("pg-img");if(e)e.src=im[pgIdx];document.querySelectorAll(".gal-th").forEach((b,k)=>b.classList.toggle("on",k===pgIdx));}
+function pgGo(d){pgSet(pgIdx+d)}
+
 function openGal(p){
   curItem=p;galIdx=0;
   const grouped=p.gal.some(g=>g.grp);
@@ -232,7 +236,7 @@ function lev(a,b,max){
   }
   return prev[b.length];
 }
-const SKIP=new Set(["img","kind","id","cat","cats","_k","price","promo","colLabel"]);
+const SKIP=new Set(["img","imgs","kind","id","cat","cats","_k","price","promo","colLabel"]);
 function collect(o,out){
   if(o==null)return;
   if(typeof o==="string"||typeof o==="number"){out.push(String(o));return;}

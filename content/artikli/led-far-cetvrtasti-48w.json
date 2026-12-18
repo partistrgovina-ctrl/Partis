@@ -29,16 +29,7 @@
   "hint": "Ako niste sigurni da odgovara vašem vozilu ili mašini, pošaljite fotografiju starog dela ili kataloški broj.",
   "spec": "12–24V, 48W, 16 LED",
   "spec_label": "Tip",
-  "variants": [
-    {
-      "label": "LED far 48W – slika 1 (far sa nosačem)",
-      "price": 350,
-      "image": "/assets/img/kat/k127.jpg"
-    },
-    {
-      "label": "LED far 48W – slika 2 (komplet sa vijcima)",
-      "price": 350,
-      "image": "/assets/img/kat/k034.jpg"
-    }
+  "extra_images": [
+    "/assets/img/kat/k034.jpg"
   ]
 }
